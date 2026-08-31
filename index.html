@@ -353,11 +353,12 @@
   .topbar{
     display:flex;
     align-items:center;
-    justify-content:space-between;
+    justify-content:flex-end;
     min-height:42px;
     margin-bottom:22px;
   }
   .site-logo{
+    display:none;
     justify-content:flex-start;
     margin:0;
   }
@@ -551,6 +552,12 @@
     height:min(62vh,560px);
     max-width:calc(100% - 40px);
     max-height:calc(100% - 40px);
+    cursor:pointer;
+    border-radius:12px;
+  }
+  .dropzone.loaded #lottie-target:focus-visible{
+    outline:2px solid rgba(139,92,246,.75);
+    outline-offset:5px;
   }
   #previewFail:not([hidden]){
     position:absolute;
@@ -725,7 +732,7 @@
   </div>
 
   <div class="eyebrow">Lottie QA Protocol</div>
-  <h1><span>Lottie JSON</span> 健檢工具</h1>
+  <h1><span>Lottie Doctor</span> JSON 健檢工具</h1>
   <p class="sub">上傳 Lottie 動畫的 <b>.json</b> 檔案，自動播放預覽動畫，並掃描三種「線上預覽看不出來、只有 App（尤其是舊版 lottie-android）才會爆」的常見問題。所有檢查都在你的瀏覽器內完成，檔案不會被上傳到任何伺服器。</p>
 
   <div class="dropzone" id="dropzone">
@@ -749,7 +756,7 @@
       </div>
     </div>
     <div class="player-stage" id="previewStage">
-      <div id="lottie-target"></div>
+      <div id="lottie-target" role="button" tabindex="0" aria-label="點擊播放或暫停動畫"></div>
       <div class="replace-hint">拖曳新的 JSON 到此處即可取代</div>
       <div class="preview-fail" id="previewFail" hidden></div>
     </div>
@@ -782,6 +789,7 @@ const replaceBtn = document.getElementById('replaceBtn');
 
 let currentAnim = null;
 let looping = true;
+let isPlaying = true;
 
 dropzone.addEventListener('click', () => {
   if (!dropzone.classList.contains('loaded')) fileInput.click();
@@ -813,19 +821,40 @@ replaceBtn.addEventListener('click', e => {
   e.stopPropagation();
   fileInput.click();
 });
+
+function setPlayback(shouldPlay){
+  if (!currentAnim) return;
+  isPlaying = shouldPlay;
+  if (shouldPlay){
+    currentAnim.play();
+    playBtn.classList.add('active');
+    pauseBtn.classList.remove('active');
+    lottieTarget.setAttribute('aria-label', '點擊暫停動畫');
+  }else{
+    currentAnim.pause();
+    pauseBtn.classList.add('active');
+    playBtn.classList.remove('active');
+    lottieTarget.setAttribute('aria-label', '點擊繼續播放動畫');
+  }
+}
+
 playBtn.addEventListener('click', e => {
   e.stopPropagation();
-  if (!currentAnim) return;
-  currentAnim.play();
-  playBtn.classList.add('active');
-  pauseBtn.classList.remove('active');
+  setPlayback(true);
 });
 pauseBtn.addEventListener('click', e => {
   e.stopPropagation();
-  if (!currentAnim) return;
-  currentAnim.pause();
-  pauseBtn.classList.add('active');
-  playBtn.classList.remove('active');
+  setPlayback(false);
+});
+lottieTarget.addEventListener('click', e => {
+  e.stopPropagation();
+  setPlayback(!isPlaying);
+});
+lottieTarget.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    setPlayback(!isPlaying);
+  }
 });
 loopBtn.addEventListener('click', e => {
   e.stopPropagation();
@@ -965,6 +994,8 @@ function renderPreview(data, fileName){
   previewFail.textContent = '';
   lottieTarget.innerHTML = '';
   looping = true;
+  isPlaying = true;
+  lottieTarget.setAttribute('aria-label', '點擊暫停動畫');
   loopBtn.textContent = '↻ 循環：開';
   loopBtn.classList.add('active');
   playBtn.classList.add('active');
