@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lottie JSON 健檢工具</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<style>
+  :root{
+    --bg: #f3f5f9;
+    --panel: #ffffff;
+    --panel-2: #f7f8fb;
+    --border: #dfe3ec;
+    --border-soft: #e7eaf1;
+    --text: #161b26;
+    --text-dim: #5b6472;
+    --text-faint: #97a0b0;
+    --accent: #0090ff;
+    --accent-dim: #e3f2ff;
+    --accent-strong: #0072cc;
+    --green: #178a52;
+    --green-dim: #e3f6ec;
+    --green-border: #b8e6cb;
+    --red: #c23b3b;
+    --red-dim: #fbeaea;
+    --red-border: #f0c3c3;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 12% -10%, #e8f4ff 0%, transparent 60%),
+      radial-gradient(ellipse 700px 400px at 100% 5%, #edf2fb 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+    padding:48px 20px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  .site-logo{
+    margin-bottom:28px;
+    display:flex;
+    justify-content:center;
+  }
+  .site-logo img{
+    height:60px;
+    display:block;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.18em;
+    color:var(--accent-strong);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px var(--accent-dim);
+    display:inline-block;
+  }
+  h1{
+    font-size:30px;
+    line-height:1.3;
+    margin:0 0 10px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    color:#0c1220;
+  }
+  .sub{
+    color:var(--text-dim);
+    font-size:15px;
+    line-height:1.7;
+    margin:0 0 36px;
+    max-width:58ch;
+  }
+  .sub b{color:var(--text);font-weight:600;}
+
+  .dropzone{
+    border:1.5px dashed var(--border);
+    border-radius:14px;
+    background:var(--panel);
+    padding:42px 24px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+    position:relative;
+    box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--accent);
+    background:var(--accent-dim);
+  }
+  .dz-icon{
+    width:40px;height:40px;margin:0 auto 16px;
+    color:var(--accent);
+    opacity:.9;
+  }
+  .dz-title{font-size:15px;font-weight:600;margin-bottom:6px;color:#1a2233;}
+  .dz-hint{font-size:13px;color:var(--text-faint);font-family:var(--mono);}
+  input[type=file]{display:none;}
+
+  .filename-row{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:14px;
+    padding:12px 16px;
+    background:var(--panel-2);
+    border:1px solid var(--border-soft);
+    border-radius:10px;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  .filename-row.show{display:flex;}
+  .filename-row .clear-btn{
+    background:none;border:none;color:var(--text-faint);
+    cursor:pointer;font-family:var(--mono);font-size:12px;
+    text-decoration:underline;
+  }
+  .filename-row .clear-btn:hover{color:var(--text);}
+
+  #results{margin-top:32px;}
+
+  /* ---- preview card ---- */
+  .preview-card{
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-radius:12px;
+    margin-bottom:20px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .preview-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .preview-title{font-size:14.5px;font-weight:600;color:#1a2233;}
+  .preview-controls{display:flex;gap:8px;}
+  .ctrl-btn{
+    font-family:var(--mono);
+    font-size:12px;
+    padding:6px 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .ctrl-btn:hover{border-color:var(--accent);color:var(--accent-strong);}
+  .ctrl-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent-strong);}
+
+  .preview-stage{
+    height:400px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background-image:
+      linear-gradient(45deg, #eef0f5 25%, transparent 25%),
+      linear-gradient(-45deg, #eef0f5 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eef0f5 75%),
+      linear-gradient(-45deg, transparent 75%, #eef0f5 75%);
+    background-size:20px 20px;
+    background-position:0 0, 0 10px, 10px -10px, -10px 0px;
+    background-color:#fbfbfd;
+  }
+  #lottie-target{width:360px;height:360px;max-width:calc(100% - 40px);}
+  .preview-empty{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--text-faint);
+    text-align:center;
+  }
+  .preview-fail{
+    padding:16px 18px;
+    font-size:13px;
+    color:var(--red);
+    font-family:var(--mono);
+    background:var(--red-dim);
+  }
+
+  .summary{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:20px 22px;
+    border-radius:12px;
+    margin-bottom:20px;
+    border:1px solid;
+  }
+  .summary.pass{background:var(--green-dim);border-color:var(--green-border);}
+  .summary.fail{background:var(--red-dim);border-color:var(--red-border);}
+  .summary-icon{
+    width:34px;height:34px;flex:0 0 34px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;
+  }
+  .summary.pass .summary-icon{background:#c8ecd9;color:var(--green);}
+  .summary.fail .summary-icon{background:#f4cfcf;color:var(--red);}
+  .summary-text{font-size:15px;font-weight:600;color:#161b26;}
+  .summary-text span{display:block;font-weight:400;font-size:13px;color:var(--text-dim);margin-top:3px;}
+
+  .check{
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-radius:12px;
+    margin-bottom:14px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .check-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 18px;
+  }
+  .badge{
+    flex:0 0 auto;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.05em;
+    padding:4px 10px;
+    border-radius:100px;
+  }
+  .badge.ok{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border);}
+  .badge.bad{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border);}
+  .check-title{font-size:14.5px;font-weight:600;flex:1;color:#1a2233;}
+  .check-desc{
+    padding:0 18px 16px;
+    font-size:13px;
+    color:var(--text-dim);
+    line-height:1.6;
+  }
+  .check-details{
+    border-top:1px solid var(--border-soft);
+    background:var(--panel-2);
+    padding:14px 18px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--text-dim);
+    max-height:220px;
+    overflow-y:auto;
+  }
+  .check-details div{padding:3px 0;}
+  .check-details .tag{color:var(--accent-strong);}
+
+  .err-box{
+    margin-top:20px;
+    padding:16px 18px;
+    border-radius:10px;
+    background:var(--red-dim);
+    border:1px solid var(--red-border);
+    color:#8f2b2b;
+    font-size:13.5px;
+    font-family:var(--mono);
+  }
+
+  footer{
+    margin-top:44px;
+    padding-top:20px;
+    border-top:1px solid var(--border-soft);
+    font-size:12.5px;
+    color:var(--text-faint);
+    line-height:1.7;
+  }
+  footer code{
+    background:var(--panel-2);
+    padding:1px 5px;
+    border-radius:4px;
+    font-family:var(--mono);
+  }
+  .credit{
+    margin-top:22px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--text-faint);
+    letter-spacing:.03em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="site-logo">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAADICAYAAAAeGRPoAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAFihJREFUeNrs3T1vI0l6wPHa8QI+XLI84PKhAqceTuJUZHrJSJ9AZHLJBRpljizpE0gKHFxEKnQkCgacipMaBqbn0gumBzYcGTD3E9j9SE+vejlNdtdbs7v5/wGE7nb40lXVVU9VdXW1MQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK32A1kAdNO7v/+HYfZnqP83/fKXf0/JlV/lzzj/31nerMiRrfk0yP6MyCsCOoD9BKqbYiOskux1ccgNcpY3J9mf8+w1LvlnyZ+7LH8WnEW/BHI5j6Yb/7SWfMpet1lerckpAjqAOI2wNL7zirfNDjFoZXkzLwlOZRZZ/swO/DySzuBT9hrseJt0gCYE9e54QxYAnRqZz2u8dV6cbj6QvLmpGczFVN9/yOYVwVyMap5vIKADsGQThC4PKJgPsz8fLT/2UT93iB3Dqfn+cs02JzqaRwf8SBYAnQlaNg3rWK6RHsh06djxc3K9/fYAT6cPDvmUdKCOSP04K9STT9lrmdWB5FAKloAOdIPLaFIathV5s9XgQM8l23S/a3kgl/TMteOx2dG7zP59aV7WlfS+c0tABwB0suOjwfzJ7J69OtFO33sCegf93T//jxRyfk0t+euffr+kTgK9JfXbZc3AiqzrvI+m3qWoURb8r7JR+hUBvXt+1WPLAvwv91VmwZ1bMIAekWukWWOdGLs1BikbqPTCueV7ex3Qe7fKPQve05KKPdAe/Nfs3z9SB4DekfvK63bW5X2nZFm36SI4m8sBg76v2O/jbWvHuwo0e91kQf1z9uJWDKBHo/Tsz8RUT6Pnm6Uk5FrnDRr6TGf0ccp9XOM9EswlqF//9U+/v6JeAP0J6joKO9no3B/cLUw4PL0K6LoYbmjxkcvsM3JP5rV5na5LuM4OdD6wE7hBQO+4keNnHjY6BvIn1dcnbRxWBHoAAAG9GSGvjwz1NS4Eerk95jF7LQnuAAACertG6DZO9DXPgvsi+yvX4NO2JF4fyCGvd9q5GZe8TWYb1vr3S/ZatfE52rrV6Vg7VceanrLyXWl6vmiaVm3ZEaqQhmNNx+aq3Lwc5PWpDceu+3y/02NNzeu153XNzxe339xMb6qv5/Rm37mMlIaB1tM8Hfm5voydvyW/XbYSe6X5kB9TavH9+dqAUeE7Fvs8bzaOabPNSTfOoyRg3XKakc0+W/bf0za2g7Z69fjULMhemeYfSrHXwK4N8Afz/baHNqSS3begYZCGb2p+vR+zi+eZlH09QlTL5MzY7zG+1mO/3mxctLP2ZPl9k7r3WmsgfjDla1DkuGa7ArCm+dLYrWEJ/txtDS7bniRWmY49lHle/3Y+p71G+VzUPd+z73qyPE7paE5K6qrcAnxu7GZGUz2/Fx7le2Pct/utOraLWB1NAno3AnpeoRYbQWhzRJmPjH/prbpO2xcq01mEE3tRFlAaGMlemvqPv9xbwGiwsbnVcljHDugaLD7X+L7vnrOun517dsCCBFrN/4cabz0N1WgXHmkboswTzYekJI+rnl1eWj4xAnqgNKdaDolFXn80dk8cdDXb12DAV9/uQ/9pT7+bB9hx4bXZwOXTUVOtDE+ODciJNr6XJk4vVY7vq2yTqB2H2EFQOmFfIwTzvFwuNT0nEdMgG1Y87BhBuZDz6amhjTAear7vpvjIUc3Tqn2065bTg45yfWZ36j67e+57bhfK/ClgmT93rLRObJbPoGa6hpHr6zRQmoea1mnN3x03FMzzfBybDupNQNcd4rq0C9woO+axQwMSMmjscqkVbhSpYZBrWZ8bmlHJA8ZD6E5KYXQbo8Mwih3UtUEdWuTjSeFzdQONTUPqGtRPLI5l4NOBLIyYY3US5Qlh80Knyaa+n0c+V+aBv3Zes7N91nD73PTvEdALwXzUYO+tcQ00ILt60U8+I6eKXn7Tu/WdhOykFMolZgdrEDmvbB+N+aEw5dqm0ZHtM76PPcs89rk71aBu+zuxOuDTyGU+3Ee6Kto+AvqezE03t/RLalSkphqQXQFlHiqoFxqGfZXXMMSoVxugp4bSMYjYYR055N9DA/XZJY9ivr/pMjc6i2A74h5HOkfmkc/veY3zDn0P6FsextIFadWiOIvFMI10mnyDeuRevvWo1zWo67T9g+n5vtA7GtbY6R6GnhUKZB9lPmhJfYltXDEzw85/BzJCv+zocS87GDScF4tEnqZ1baRcr6lfdrQTSb1274xeUebR7bpufd/wsdx3MQM7HdB1dD7s6OHf1RgNtDFt1kGw0Dlp42jzwTIt0qjzCN4GyqYtj7os3FaJuKbb2ha9jaypUXrCbWv04m2sdm1Eo/dbjkOdnOZ1Z6pQI1vbkXbIa+Yr87o7XAhjy+ndUNey00JaQpZPn4xbchyXAc/d643XMuC53Pcyn5iKmc0Alvo7ndTZrV/1lq+ujs6vK0azPg1IvsnNfdmmDTr1LSuCpx5B9kS+p+amJfl2uT4dEpn+WpbsnpZvb3vm+Rtyf3XltqA6YhwHKJu7so17dCQo5XJuunV9PtWG8OfCf3tr7G4lKyMr0W9bMDqfeubNtanYdlbryXmLOjF16uXjZjKM/504o21BW/PvtPB43LcOZSP179u2YN71x+t2eS/3s44et4zOdwXCjx6NoDQcO3dF0yC8yirFtXYcXKePL3XEEWtEW7mdpaZTKv/Sc8eyfGOgq4r3+dzjK3k127UDn/6bbOhzq2k5afm5vHOHtywdF57nWBum3H3KYKHncOUIXPNwqbNzly3u0CWaptWODtCNR74d18ir5+cf6ODENqDf190OuYu6POV+0tHjrhqduwQNaTBkm8+rulucyvuylzS4M8d0VK1KddkUo9hoHNlcx5JKnr3eayPq4rzG2gDXc072yJ/U3U5Xy+bUIy1NjcqPdm2hGuAcG7Ygna4DBwl6M9sth7P3S2duYto5DZ+Yiu2E5RzvwLnbW50M6LqRzMC8Xh/e9mpbpaganU8de+anrr1ODZquDe6Z579vCxQT173XpRF1bEwGuwK2dk5cymalx+SalrY+KGJm0XlctDgdpqKD7TJLsNDAbBzLPfGokzFnY04tynxm3BaxjQnL7jo55f7bP/9hXGiE80dP7rxGVegEDM3rIzmHDY8Cqk5wlwB47TuFJA2u40peWZVaOqVYeIykS+dk7ZmemU7B2zbGH3Z0Blx2FntuBH0DpzZybZqCXTqccxeme7NqI8cyv/D9YZn5kHUdLcqzO4cHNsmdPHMDRugV3urfoXl92Mn/yt7g2eumbG/gbGScyOg4ey2y11X2mmSvo+yffmdepriaWHE6CjwakOmtqxAHpt+TOnx0W4/apSFaBFyU4jLCOQncuN8F6JzkT4xrk3uHdKSme5uDjPdR5sXOeovyYuEyUCDEEtB9AmN+j7DcK/1/8phAfWrY1sZYdmvTQC9B/jR7FQN80vLGI3SFd/m+44Aj2mDp0Y6BdYOyY12AS/mEWqF9a9p1+WjV8Oe6ZBn4HE5bkKa1x+OUD6HMCegNBkmZRrZaaV0I8LLISkbxFw0Ed5cRYNDrktqjXgc6btv0JBGewf4YomPl+EjKZaiRWmE1fxusPdL1c8faj2OHsgrdTrQhIPqkKTUgoLeFbACTvW4LwT3WaMm28VgFnNrzaUBCBfTH0AnRFdi2efRTyX9zCeifQienJVWCxr3Z4Put43nyzYCAHliQhkSD+4VOy7uu4mxDwxoycAxKRrROq8Fbkk+jlpZPQj0EQECPsJJdF9fJqH0SKBjZHmOs6csQaWnTQyz6EkQIhu03IAtAQO9wRdPr7ZOagT1tstOBZ72Y8ouwvgDVQq0n8fGOYgABfaOiOS5sKq9h2Xflt8fl08sbgT3pc3BB80Kev6jfj3Iop3HgYxhTDOh7QHdZcDQN+PvyXc+3x5nX+9/l9rixBnaZir8o6eHvGsGvLI/hp0h5GyJwtGk0edyTukpAb/8IXQR7xoQ+BZBpfPQ+oLsEjHPHxVqblaxsv3WZapPb4570/veH3/75D+Y3//qPsktY8XajkAubYvXcbaf4vmv0HKeHY6XHNhCGKqPRntMBfy7nwjTgbArPYMdBBPSVw2dcnuNdps6zvWXHsZs3//2Xpyywj/723/4pfbP+L9mpbh2wkzIK0UEJEFiTQKObD8F7Ji8Nq23j+nOgDmTomYG+zDR0hseWyg++dVMu6dGJw0EEdB0BujSycs177lHJXB5pOfyb//yP4W/+5Y9VAc7lPuNphABovSFMoNHNKMJ1YpftZ1eBZhxOAne4uvp0wa5z2dBH6tCNa/nrI1Q/kvU4lBG6a0V7DoK6JezQooLJIrin0AE0wKzDeeCg4TLF98nyv4f+/Z35E3BU5lI+QRplrqXuleuGR1JmT7u2nS4p54FcrjOWO1sCfQjoPg+sGGevrzLi3lXhdBW7jMq/msirTR33bR4GDBojxw7LKmCHaxpqlbAsUjT2U5ZLh5mIqB0u/TwN/H4HDq47Mkqd+qztzK5H8450il3aGWZi4OzHrh64TINmlWDhOWqeahApC0zjPTUetgH6Mjv+RLc59QkaLpcitu5XLh2U7HtTh6Aq1x+PfLa11c6Jy2j/sWImwrZsJF9lxDXxOCduGJ3vtZ1ZZ+fTnfGbPSq2M8lGB2FMLoMR+ouQTxsbb7z24d7xc3PXka0G8yfj+HjQCOl5Ph6P648jTY+tnQ9AcdwX/vm8cl23oZ+bGuxbyOc3jFrQzhyyUZ8T1+mArouVrvtSGDrtvvIIgleOwc/lJE9rrAJ2bQjleL7umqbckp6Pmh6XzkCd51j7rtsY1ExHfi2VYN6SUbp5eXYDuu880t1BBPRAlU2CWNKjMvHpoMj0uwTC6a6TVkbzOvr77NFjvajZELqudXiertZAeFIR/Ka6aNF1enpt6j27PMS6jattCzI1LXI+cy21fe2MdOYW5ETnDXXwc6L1baDtYS+C/I89KaSJx0jTRT6SDn5riYx6PdcGyAkrwVqm4fPrdXL9963+28j4X5NdWVyzl0B5ZtzvqZVAOC6sc0jNyxa67zQd4xCdqDrX7HVdwMrjN+V4L7XjlS+C/KJpGZqeTwf2IKjPdFarqXJa6zlP565c6vg5Kb+Hkg71StuCFSP0/Va0fEosaaiSyW/9HPE3yraNdT1xxxpEpvq/B4HSb1s2IYw1HZfayIUI5tI5ubUsGxOobE4KaSGYd2fw0FQ7MzH2+1Mkh1IQER5YNNbR+7SrefKmR4WbNFDZ5Lvf62+9jdxBOW1pVs9sK5L2eG9bmBbrfNayvzU41FF6HmgXsYO5nmsunz0kMdr7m64+DOlN3ypb9pIHo8RYKLfUSpYHM9sCdwmCbVuIc+F6e1z2uQvjvqgsZqO5dkzLwYyEUNrOSN0MNZO2bdCAaqsI3ymzmJ0cpb/paYW7yv4cBepFSyA+zb7zdKPxt526/uaQjkWLgvrCcmq6dHTfkkDoMwLKnTY8GqKBb187cxuwnZFzSa7fvt+YAeN56Ls9RvreTj474U2PK1uqvWipcLfGfgGFNKAyvXy0ZVQ6aigdbQjqM83LECOb92a/q4VDBPP8+t2koaAux3rtmNZD6SisI7+/arT+Ox2x2+Znqp870oGIbzuTRDr/WlmOOpNJZ1f92PcEasMrFeai8PAReeWrvosV65ueHMmu68S290erlU9Q113XHkyzu4atdXZiFbhMZLWw5HXTj4dMND1poHTIqveJlssw4jFPdMeytUX5r2t2WppcdJVEfL/cyXFi+f6Q53R+6+Ot3gI11nbmp42gnLcz8ndV0c4MTZinBZbl69gmeR5Zs7Ss5y6X5aR9fwpc7z6ZDup9QC8J7qnxv5Z75vCZ1PPY5XY2mW1weeKba0Wc+WzBWpEeuR97qemJPdvxfD/8lhFQiKD+PlK5rLQDkpeBzRakdxblfGkROO488mpteUumzW8tNB2DmufDImI7k+866NvOnDueM3Xyte4tt6nOEvrUj5VFB+Le4TekbbwOPECIdn7E1Nsp91h0i1XbhnsdYlSo03ty7XZi4iwGyRuEScmagRgNX6JT8DPfDk9FxXwfI5iXlMtpoHRIvssCxM1Fe7c1R621V+Jb3lY4C3AeX9TMo6VNILFMx0XscztAO+O6MCupkVepTZkHSE7dxYO3rrOBWr9D3VI6i3BLXCN+IERbVzKXDWwWIa5Bb+lcnGkHw2cqPh9R3O9zUwW9//NDgJFuqj39xT4qpqbj3OE8ycvhettx6zn4sGPE4zSzopeR5lvOo7yDsQiUP0P9rW1puDU1N/vZZzoin0NPxn6fhbyDbHOe3uzIq5nPQ582fivfzGW45S3XITrd+js3xm2PikTPj5XpqF4EdG3kpCIf6wkjBfMYsmA8H2Iyi92IaEN2bF7XCAwqAkeir0+hKm3E8qyqnGmeFvNyXTJpSTqGG+kYbWlE8mNf1g1i2pn7UPhO73O+kO8f9PzJdxlcxBjRbpyzeRrufcuvMLo9Dp0ODYLFdiZ4/fF4KM+t3lLpm1ePNueiR/6ZQrmkEete2Y6SeRsov/tF09vJUXmvAnpFz08K7M735NTGc27cFj7J7x7tY4pP86YY2Nddvr+15IlyaR8qITozaNjWoU8L7UzqeX7fGPc1JUfUh8P2Qw8q2VdTb7p5lY/gzMvU1LpGMJQKdmb8Fm1FmW4H0GhbU/dBRkmhrUmqAqyOJPN2ZuxxiDIzNaGkCOhdrmRXxm9l42rLfx8HPEx6zUC325mpeZmhc5U/JClmOzPp8rVfhNH129Z8d/MZRz6+W4I50Hm+7Uzs2zJXBHMIbluLRwL5NdkAdN6wxccW8mmGIKBjSyU7bfu9rgBqd87basYsIPoS0B9beExB9goHQDtTI5gvKR70JaAvTLs25ieYAz2jQXPVsnZm1oUNckBAt6lozwG0JZVNKv0RwRzopVPjvzd7CCsdNBDM8Z3ebP1a2AZ1uocKds0qU6D/dH8K2dbXd7tlW6m2MwRy9D+gFypccdvQWJUu33P7jhE5cLDBPd8mVwYTw4jtzCPXynGQAX1Lj1oq3Dvzup+2bZDP9/xt1V7hAFrTzgwL7Uyd5ynsame+GO4tBwHdOtDvrHBUKAABAv2QdgYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw/y/AAJFotWGDhFOdAAAAAElFTkSuQmCC" alt="goodnight logo">
+  </div>
+
+  <div class="eyebrow">Lottie QA</div>
+  <h1>Lottie JSON 健檢工具</h1>
+  <p class="sub">上傳 Lottie 動畫的 <b>.json</b> 檔案，自動播放預覽動畫，並掃描三種「線上預覽看不出來、只有 App（尤其是舊版 lottie-android）才會爆」的常見問題。所有檢查都在你的瀏覽器內完成，檔案不會被上傳到任何伺服器。</p>
+
+  <div class="dropzone" id="dropzone">
+    <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12"/>
+      <path d="M7 8l5-5 5 5"/>
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+    </svg>
+    <div class="dz-title">拖曳 JSON 檔案到這裡，或點擊選擇檔案</div>
+    <div class="dz-hint">.json only</div>
+    <input type="file" id="fileInput" accept=".json,application/json">
+  </div>
+
+  <div class="filename-row" id="filenameRow">
+    <span id="filenameText"></span>
+    <button class="clear-btn" id="clearBtn">清除重新上傳</button>
+  </div>
+
+  <div id="results"></div>
+
+  <footer>
+    這個工具目前會檢查三種已知問題：<br>
+    1) Track matte（<code>td</code>）沒有被正確消費（<code>tt</code>）— 會在部分 App 端渲染出不該出現的實色圖層<br>
+    2) 動畫關鍵影格缺少 <code>e</code>（結束值）— 舊版播放器可能無法內插，導致例外或閃退<br>
+    3) 內嵌 AE Expression（<code>x</code> 欄位）— 舊版播放器可能不支援解析，導致例外或閃退<br><br>
+    通過這三項檢查代表沒有踩到我們目前已知的雷區，但不保證涵蓋所有可能的相容性問題；上方的預覽是用 lottie-web 渲染，跟 App 端實際使用的播放引擎不同，正式上架前仍建議請工程師在實機 App 上做最終確認。
+
+    <div class="credit">Made by Hannah Tsou with Love</div>
+  </footer>
+</div>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const resultsEl = document.getElementById('results');
+const filenameRow = document.getElementById('filenameRow');
+const filenameText = document.getElementById('filenameText');
+const clearBtn = document.getElementById('clearBtn');
+
+let currentAnim = null;
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+clearBtn.addEventListener('click', () => {
+  fileInput.value = '';
+  filenameRow.classList.remove('show');
+  resultsEl.innerHTML = '';
+  destroyAnim();
+});
+
+function destroyAnim(){
+  if (currentAnim){
+    currentAnim.destroy();
+    currentAnim = null;
+  }
+}
+
+function handleFile(file){
+  filenameText.textContent = file.name;
+  filenameRow.classList.add('show');
+  resultsEl.innerHTML = '';
+  destroyAnim();
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let data;
+    try{
+      data = JSON.parse(e.target.result);
+    }catch(err){
+      showParseError(err);
+      return;
+    }
+    runChecks(data);
+  };
+  reader.onerror = () => showParseError(new Error('無法讀取檔案'));
+  reader.readAsText(file, 'utf-8');
+}
+
+function showParseError(err){
+  resultsEl.innerHTML = `<div class="err-box">這不是一個合法的 JSON 檔案，無法解析。<br>錯誤訊息：${escapeHtml(err.message)}</div>`;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---- Check 1: track matte (td) not consumed by next layer's tt ----
+function checkMatte(data){
+  const issues = [];
+  function scan(label, layers){
+    if (!Array.isArray(layers)) return;
+    for (let i = 0; i < layers.length; i++){
+      const l = layers[i];
+      if (l && l.td === 1){
+        const next = layers[i+1];
+        const ok = next && (next.tt === 1 || next.tt === 2 || next.tt === 3 || next.tt === 4);
+        if (!ok){
+          issues.push(`${label} → 圖層「${l.nm || '(未命名)'}」是遮罩來源(td)，但下一層「${next ? (next.nm||'(未命名)') : '(不存在)'}」沒有對應的 tt`);
+        }
+      }
+    }
+  }
+  scan('主時間軸', data.layers);
+  if (Array.isArray(data.assets)){
+    data.assets.forEach(a => {
+      if (Array.isArray(a.layers)) scan(`asset「${a.id}${a.nm ? ' / '+a.nm : ''}」`, a.layers);
+    });
+  }
+  return issues;
+}
+
+// ---- Check 2: animated keyframes missing "e" on non-last keyframe ----
+function checkMissingE(data){
+  const issues = [];
+  let total = 0;
+  function walk(obj, path){
+    if (obj && typeof obj === 'object'){
+      if (Array.isArray(obj)){
+        obj.forEach((v,i) => walk(v, path));
+      } else {
+        if (obj.a === 1 && Array.isArray(obj.k)){
+          const kfs = obj.k;
+          for (let i = 0; i < kfs.length - 1; i++){
+            const kf = kfs[i];
+            if (kf && typeof kf === 'object' && 's' in kf){
+              total++;
+              if (!('e' in kf)){
+                issues.push(`${path || '(root)'} 第 ${i} 個 keyframe（t=${kf.t}）缺少 "e"`);
+              }
+            }
+          }
+        }
+        for (const key in obj){
+          if (Object.prototype.hasOwnProperty.call(obj, key)){
+            walk(obj[key], (path ? path + '.' : '') + key);
+          }
+        }
+      }
+    }
+  }
+  walk(data, '');
+  return { issues, total };
+}
+
+// ---- Check 3: embedded AE expressions ----
+function checkExpressions(data){
+  const issues = [];
+  function walk(obj, path){
+    if (obj && typeof obj === 'object'){
+      if (Array.isArray(obj)){
+        obj.forEach((v,i) => walk(v, path + '[' + i + ']'));
+      } else {
+        if ('x' in obj && typeof obj.x === 'string'){
+          const preview = obj.x.length > 60 ? obj.x.slice(0,60) + '…' : obj.x;
+          issues.push(`${path || '(root)'} 內嵌 expression：${escapeHtml(preview)}`);
+        }
+        for (const key in obj){
+          if (Object.prototype.hasOwnProperty.call(obj, key)){
+            walk(obj[key], (path ? path + '.' : '') + key);
+          }
+        }
+      }
+    }
+  }
+  walk(data, '');
+  return issues;
+}
+
+function renderPreview(data){
+  let html = `<div class="preview-card">
+    <div class="preview-head">
+      <span class="preview-title">動畫預覽</span>
+      <div class="preview-controls">
+        <button class="ctrl-btn active" id="playBtn">▶ 播放</button>
+        <button class="ctrl-btn" id="pauseBtn">⏸ 暫停</button>
+        <button class="ctrl-btn active" id="loopBtn">↻ 循環：開</button>
+      </div>
+    </div>
+    <div class="preview-stage" id="previewStage">
+      <div id="lottie-target"></div>
+    </div>
+  </div>`;
+  resultsEl.insertAdjacentHTML('afterbegin', html);
+
+  try{
+    if (typeof lottie === 'undefined'){
+      throw new Error('lottie-web 尚未載入（可能是網路被擋，無法讀取 CDN）');
+    }
+    currentAnim = lottie.loadAnimation({
+      container: document.getElementById('lottie-target'),
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      animationData: data
+    });
+
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const loopBtn = document.getElementById('loopBtn');
+    let looping = true;
+
+    playBtn.addEventListener('click', () => {
+      currentAnim.play();
+      playBtn.classList.add('active');
+      pauseBtn.classList.remove('active');
+    });
+    pauseBtn.addEventListener('click', () => {
+      currentAnim.pause();
+      pauseBtn.classList.add('active');
+      playBtn.classList.remove('active');
+    });
+    loopBtn.addEventListener('click', () => {
+      looping = !looping;
+      currentAnim.loop = looping;
+      loopBtn.textContent = looping ? '↻ 循環：開' : '↻ 循環：關';
+      loopBtn.classList.toggle('active', looping);
+    });
+  }catch(err){
+    document.getElementById('previewStage').outerHTML =
+      `<div class="preview-fail">動畫預覽渲染失敗：${escapeHtml(err.message)}（這本身也可能是一個線索，代表這份 JSON 連基本的 lottie-web 都解析不了）</div>`;
+  }
+}
+
+function runChecks(data){
+  renderPreview(data);
+
+  const matteIssues = checkMatte(data);
+  const eResult = checkMissingE(data);
+  const exprIssues = checkExpressions(data);
+
+  const totalIssues = matteIssues.length + eResult.issues.length + exprIssues.length;
+
+  let html = '';
+
+  html += `<div class="summary ${totalIssues === 0 ? 'pass' : 'fail'}">
+    <div class="summary-icon">${totalIssues === 0 ? '✓' : '!'}</div>
+    <div class="summary-text">
+      ${totalIssues === 0 ? '沒有發現已知問題' : `發現 ${totalIssues} 個潛在問題`}
+      <span>${totalIssues === 0 ? '這三項已知檢查都通過，可以進一步交給工程師做最終確認。' : '建議先處理下面列出的項目，再交給工程師測試。'}</span>
+    </div>
+  </div>`;
+
+  html += renderCheck(
+    '遮罩配對（Track Matte）',
+    matteIssues.length === 0,
+    '檢查每個標記為遮罩來源（td）的圖層，下一層是否有正確設定 tt 去使用它。沒被消費的遮罩圖層，在部分 App 播放器上會被直接畫成實色色塊，蓋住底下內容。',
+    matteIssues
+  );
+
+  html += renderCheck(
+    '關鍵影格結束值（e）',
+    eResult.issues.length === 0,
+    `共掃描 ${eResult.total} 組動畫關鍵影格。缺少 "e"（結束值）的關鍵影格，在不會自動 fallback 推算的舊版播放器上可能導致解析錯誤或閃退。`,
+    eResult.issues
+  );
+
+  html += renderCheck(
+    'AE Expression 殘留',
+    exprIssues.length === 0,
+    '檢查是否有從 After Effects 匯出時內嵌的 JS expression 程式碼。部分舊版播放器不支援解析 expression，可能導致閃退。',
+    exprIssues
+  );
+
+  resultsEl.insertAdjacentHTML('beforeend', html);
+}
+
+function renderCheck(title, ok, desc, issues){
+  let details = '';
+  if (issues.length){
+    details = `<div class="check-details">${issues.slice(0,50).map(i => `<div><span class="tag">▸</span> ${escapeHtml(i)}</div>`).join('')}${issues.length > 50 ? `<div>...還有 ${issues.length - 50} 項未顯示</div>` : ''}</div>`;
+  }
+  return `<div class="check">
+    <div class="check-head">
+      <span class="badge ${ok ? 'ok' : 'bad'}">${ok ? 'PASS' : 'FAIL · ' + issues.length}</span>
+      <span class="check-title">${title}</span>
+    </div>
+    <div class="check-desc">${desc}</div>
+    ${details}
+  </div>`;
+}
+</script>
+</body>
+</html>
