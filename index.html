@@ -319,7 +319,7 @@
   body{
     position:relative;
     overflow-x:hidden;
-    padding:28px 24px 64px;
+    padding:16px 24px 48px;
     background:
       radial-gradient(800px 520px at 8% -8%, rgba(94,52,214,.25), transparent 62%),
       radial-gradient(720px 500px at 96% 4%, rgba(23,157,190,.16), transparent 60%),
@@ -354,8 +354,8 @@
     display:flex;
     align-items:center;
     justify-content:space-between;
-    min-height:52px;
-    margin-bottom:74px;
+    min-height:42px;
+    margin-bottom:22px;
   }
   .site-logo{
     justify-content:flex-start;
@@ -365,7 +365,7 @@
   .site-logo img{display:none;}
   .site-logo svg{
     display:block;
-    width:250px;
+    width:190px;
     height:auto;
     filter:none;
   }
@@ -373,8 +373,8 @@
     display:flex;
     align-items:center;
     gap:8px;
-    min-height:32px;
-    padding:7px 12px;
+    min-height:28px;
+    padding:6px 10px;
     border:1px solid var(--border);
     border-radius:999px;
     background:rgba(11,14,25,.58);
@@ -393,8 +393,8 @@
   }
   .eyebrow{
     width:max-content;
-    margin:0 auto 20px;
-    padding:7px 11px;
+    margin:0 auto 10px;
+    padding:5px 9px;
     border:1px solid rgba(139,92,246,.28);
     border-radius:999px;
     background:rgba(139,92,246,.09);
@@ -404,11 +404,11 @@
   }
   .eyebrow::before{background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
   h1{
-    margin:0 auto 18px;
+    margin:0 auto 9px;
     max-width:760px;
     color:var(--text);
     text-align:center;
-    font-size:clamp(39px,6vw,65px);
+    font-size:clamp(30px,4vw,44px);
     line-height:1.08;
     letter-spacing:-.045em;
     font-weight:760;
@@ -421,17 +421,17 @@
   }
   .sub{
     max-width:720px;
-    margin:0 auto 42px;
+    margin:0 auto 20px;
     color:var(--text-dim);
     text-align:center;
-    font-size:16px;
-    line-height:1.85;
+    font-size:14px;
+    line-height:1.6;
   }
   .sub b{color:#e3e7f4;}
   .dropzone{
     isolation:isolate;
-    min-height:250px;
-    padding:56px 28px;
+    min-height:clamp(420px,55vh,620px);
+    padding:42px 28px;
     display:flex;
     flex-direction:column;
     justify-content:center;
@@ -475,6 +475,121 @@
   }
   .dz-title{font-size:17px;color:var(--text);}
   .dz-hint{margin-top:7px;color:var(--text-faint);font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
+  .upload-state{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+  }
+  .player-toolbar,.player-stage{display:none;}
+  .dropzone.loaded{
+    min-height:clamp(520px,72vh,760px);
+    padding:0;
+    justify-content:flex-start;
+    cursor:default;
+    overflow:hidden;
+    transform:none;
+    background:
+      linear-gradient(rgba(14,18,32,.94),rgba(14,18,32,.94)) padding-box,
+      linear-gradient(120deg,rgba(139,92,246,.62),rgba(255,255,255,.09) 46%,rgba(34,211,238,.42)) border-box;
+  }
+  .dropzone.loaded:hover{
+    transform:none;
+    box-shadow:0 24px 80px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .dropzone.loaded .upload-state{display:none;}
+  .dropzone.loaded .player-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    width:100%;
+    min-height:64px;
+    padding:13px 16px 13px 20px;
+    border-bottom:1px solid var(--border-soft);
+    background:rgba(9,12,23,.62);
+    backdrop-filter:blur(16px);
+  }
+  .player-file{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+    color:var(--text);
+    font:13px/1.4 var(--mono);
+  }
+  .player-file::before{
+    content:"";
+    flex:0 0 auto;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 12px var(--cyan);
+  }
+  #filenameText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .player-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .replace-btn{color:#cbbcff;}
+  .dropzone.loaded .player-stage{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:calc(clamp(520px,72vh,760px) - 64px);
+    background-color:#0b0e19;
+    background-image:
+      linear-gradient(45deg,rgba(255,255,255,.035) 25%,transparent 25%),
+      linear-gradient(-45deg,rgba(255,255,255,.035) 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,rgba(255,255,255,.035) 75%),
+      linear-gradient(-45deg,transparent 75%,rgba(255,255,255,.035) 75%);
+    background-size:20px 20px;
+    background-position:0 0,0 10px,10px -10px,-10px 0;
+  }
+  .dropzone.loaded #lottie-target{
+    width:min(62vh,560px);
+    height:min(62vh,560px);
+    max-width:calc(100% - 40px);
+    max-height:calc(100% - 40px);
+  }
+  #previewFail:not([hidden]){
+    position:absolute;
+    z-index:3;
+    left:20px;
+    right:20px;
+    bottom:20px;
+    border:1px solid var(--red-border);
+    border-radius:12px;
+  }
+  .replace-hint{
+    position:absolute;
+    right:16px;
+    bottom:14px;
+    padding:6px 9px;
+    border:1px solid var(--border-soft);
+    border-radius:999px;
+    background:rgba(7,9,18,.66);
+    color:var(--text-faint);
+    font:11px/1.2 var(--mono);
+    pointer-events:none;
+  }
+  .dropzone.loaded.drag{
+    box-shadow:0 0 0 5px rgba(139,92,246,.12),0 28px 90px rgba(46,25,108,.28);
+  }
+  .dropzone.loaded.drag::after{
+    content:"放開以取代目前動畫";
+    position:absolute;
+    z-index:5;
+    inset:64px 0 0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(16,12,35,.78);
+    color:#e2d9ff;
+    font:15px/1.4 var(--mono);
+    letter-spacing:.05em;
+    backdrop-filter:blur(8px);
+  }
   .filename-row{
     margin-top:14px;
     padding:13px 16px;
@@ -559,14 +674,20 @@
   .credit{color:#8274b5;}
 
   @media (max-width:780px){
-    body{padding:20px 16px 42px;}
-    .topbar{margin-bottom:54px;}
+    body{padding:12px 16px 36px;}
+    .topbar{margin-bottom:16px;}
     .site-logo{padding:0;border-radius:0;}
-    .site-logo svg{width:185px;}
+    .site-logo svg{width:150px;}
     .privacy-pill{font-size:0;gap:0;padding:8px;}
-    h1{font-size:clamp(37px,11vw,53px);}
-    .sub{font-size:15px;margin-bottom:32px;}
-    .dropzone{min-height:220px;padding:44px 20px;border-radius:20px;}
+    h1{font-size:clamp(29px,8vw,40px);}
+    .sub{font-size:13px;margin-bottom:16px;}
+    .dropzone{min-height:52vh;padding:34px 20px;border-radius:20px;}
+    .dropzone.loaded{min-height:64vh;padding:0;}
+    .dropzone.loaded .player-toolbar{align-items:flex-start;padding:12px;gap:10px;}
+    .player-actions{gap:5px;}
+    .player-actions .ctrl-btn{padding:6px 8px;font-size:11px;}
+    .replace-hint{display:none;}
+    .dropzone.loaded .player-stage{min-height:calc(64vh - 64px);}
     #results{grid-template-columns:1fr;}
     .preview-card,.summary{grid-column:auto;}
     .preview-stage{height:330px;}
@@ -608,19 +729,30 @@
   <p class="sub">上傳 Lottie 動畫的 <b>.json</b> 檔案，自動播放預覽動畫，並掃描三種「線上預覽看不出來、只有 App（尤其是舊版 lottie-android）才會爆」的常見問題。所有檢查都在你的瀏覽器內完成，檔案不會被上傳到任何伺服器。</p>
 
   <div class="dropzone" id="dropzone">
-    <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 3v12"/>
-      <path d="M7 8l5-5 5 5"/>
-      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
-    </svg>
-    <div class="dz-title">拖曳 JSON 檔案到這裡，或點擊選擇檔案</div>
-    <div class="dz-hint">.json only</div>
-    <input type="file" id="fileInput" accept=".json,application/json">
-  </div>
-
-  <div class="filename-row" id="filenameRow">
-    <span id="filenameText"></span>
-    <button class="clear-btn" id="clearBtn">清除重新上傳</button>
+    <div class="upload-state">
+      <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/>
+        <path d="M7 8l5-5 5 5"/>
+        <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+      </svg>
+      <div class="dz-title">拖曳 JSON 檔案到這裡，或點擊選擇檔案</div>
+      <div class="dz-hint">.json only</div>
+      <input type="file" id="fileInput" accept=".json,application/json">
+    </div>
+    <div class="player-toolbar">
+      <div class="player-file"><span id="filenameText"></span></div>
+      <div class="player-actions">
+        <button type="button" class="ctrl-btn active" id="playBtn">▶ 播放</button>
+        <button type="button" class="ctrl-btn" id="pauseBtn">⏸ 暫停</button>
+        <button type="button" class="ctrl-btn active" id="loopBtn">↻ 循環：開</button>
+        <button type="button" class="ctrl-btn replace-btn" id="replaceBtn">更換 JSON</button>
+      </div>
+    </div>
+    <div class="player-stage" id="previewStage">
+      <div id="lottie-target"></div>
+      <div class="replace-hint">拖曳新的 JSON 到此處即可取代</div>
+      <div class="preview-fail" id="previewFail" hidden></div>
+    </div>
   </div>
 
   <div id="results"></div>
@@ -640,15 +772,24 @@
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
 const resultsEl = document.getElementById('results');
-const filenameRow = document.getElementById('filenameRow');
 const filenameText = document.getElementById('filenameText');
-const clearBtn = document.getElementById('clearBtn');
+const lottieTarget = document.getElementById('lottie-target');
+const previewFail = document.getElementById('previewFail');
+const playBtn = document.getElementById('playBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const loopBtn = document.getElementById('loopBtn');
+const replaceBtn = document.getElementById('replaceBtn');
 
 let currentAnim = null;
+let looping = true;
 
-dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('click', () => {
+  if (!dropzone.classList.contains('loaded')) fileInput.click();
+});
 dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('dragleave', e => {
+  if (!dropzone.contains(e.relatedTarget)) dropzone.classList.remove('drag');
+});
 
 // 整個頁面都能接收拖曳檔案，不侷限在 dropzone 那個框框裡，
 // 這樣測試完一份 JSON 之後，直接把新檔案拖到頁面任何地方都能直接取代，不用先按「清除重新上傳」。
@@ -668,11 +809,31 @@ window.addEventListener('drop', e => {
 fileInput.addEventListener('change', e => {
   if (e.target.files.length) handleFile(e.target.files[0]);
 });
-clearBtn.addEventListener('click', () => {
-  fileInput.value = '';
-  filenameRow.classList.remove('show');
-  resultsEl.innerHTML = '';
-  destroyAnim();
+replaceBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  fileInput.click();
+});
+playBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!currentAnim) return;
+  currentAnim.play();
+  playBtn.classList.add('active');
+  pauseBtn.classList.remove('active');
+});
+pauseBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!currentAnim) return;
+  currentAnim.pause();
+  pauseBtn.classList.add('active');
+  playBtn.classList.remove('active');
+});
+loopBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!currentAnim) return;
+  looping = !looping;
+  currentAnim.loop = looping;
+  loopBtn.textContent = looping ? '↻ 循環：開' : '↻ 循環：關';
+  loopBtn.classList.toggle('active', looping);
 });
 
 function destroyAnim(){
@@ -683,11 +844,12 @@ function destroyAnim(){
 }
 
 function handleFile(file){
-  filenameText.textContent = file.name;
-  filenameRow.classList.add('show');
-  resultsEl.innerHTML = '';
-  destroyAnim();
   fileInput.value = '';
+
+  if (!file.name.toLowerCase().endsWith('.json')){
+    showParseError(new Error('請選擇副檔名為 .json 的檔案'));
+    return;
+  }
 
   const reader = new FileReader();
   reader.onload = (e) => {
@@ -698,7 +860,9 @@ function handleFile(file){
       showParseError(err);
       return;
     }
-    runChecks(data);
+    resultsEl.innerHTML = '';
+    destroyAnim();
+    runChecks(data, file.name);
   };
   reader.onerror = () => showParseError(new Error('無法讀取檔案'));
   reader.readAsText(file, 'utf-8');
@@ -794,63 +958,37 @@ function checkExpressions(data){
   return issues;
 }
 
-function renderPreview(data){
-  let html = `<div class="preview-card">
-    <div class="preview-head">
-      <span class="preview-title">動畫預覽</span>
-      <div class="preview-controls">
-        <button class="ctrl-btn active" id="playBtn">▶ 播放</button>
-        <button class="ctrl-btn" id="pauseBtn">⏸ 暫停</button>
-        <button class="ctrl-btn active" id="loopBtn">↻ 循環：開</button>
-      </div>
-    </div>
-    <div class="preview-stage" id="previewStage">
-      <div id="lottie-target"></div>
-    </div>
-  </div>`;
-  resultsEl.insertAdjacentHTML('afterbegin', html);
-
+function renderPreview(data, fileName){
+  filenameText.textContent = fileName;
+  dropzone.classList.add('loaded');
+  previewFail.hidden = true;
+  previewFail.textContent = '';
+  lottieTarget.innerHTML = '';
+  looping = true;
+  loopBtn.textContent = '↻ 循環：開';
+  loopBtn.classList.add('active');
+  playBtn.classList.add('active');
+  pauseBtn.classList.remove('active');
   try{
     if (typeof lottie === 'undefined'){
       throw new Error('lottie-web 尚未載入（可能是網路被擋，無法讀取 CDN）');
     }
     currentAnim = lottie.loadAnimation({
-      container: document.getElementById('lottie-target'),
+      container: lottieTarget,
       renderer: 'svg',
       loop: true,
       autoplay: true,
       animationData: data
     });
 
-    const playBtn = document.getElementById('playBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
-    const loopBtn = document.getElementById('loopBtn');
-    let looping = true;
-
-    playBtn.addEventListener('click', () => {
-      currentAnim.play();
-      playBtn.classList.add('active');
-      pauseBtn.classList.remove('active');
-    });
-    pauseBtn.addEventListener('click', () => {
-      currentAnim.pause();
-      pauseBtn.classList.add('active');
-      playBtn.classList.remove('active');
-    });
-    loopBtn.addEventListener('click', () => {
-      looping = !looping;
-      currentAnim.loop = looping;
-      loopBtn.textContent = looping ? '↻ 循環：開' : '↻ 循環：關';
-      loopBtn.classList.toggle('active', looping);
-    });
   }catch(err){
-    document.getElementById('previewStage').outerHTML =
-      `<div class="preview-fail">動畫預覽渲染失敗：${escapeHtml(err.message)}（這本身也可能是一個線索，代表這份 JSON 連基本的 lottie-web 都解析不了）</div>`;
+    previewFail.hidden = false;
+    previewFail.textContent = `動畫預覽渲染失敗：${err.message}（這份 JSON 可能連基本的 lottie-web 都無法解析）`;
   }
 }
 
-function runChecks(data){
-  renderPreview(data);
+function runChecks(data, fileName){
+  renderPreview(data, fileName);
 
   const matteIssues = checkMatte(data);
   const eResult = checkMissingE(data);
@@ -863,7 +1001,7 @@ function runChecks(data){
   html += `<div class="summary ${totalIssues === 0 ? 'pass' : 'fail'}">
     <div class="summary-icon">${totalIssues === 0 ? '✓' : '!'}</div>
     <div class="summary-text">
-      ${totalIssues === 0 ? '沒有發現已知問題' : `發現 ${totalIssues} 個潛在問題`}
+      ${totalIssues === 0 ? '太棒了！沒有發現已知問題' : `發現 ${totalIssues} 個潛在問題`}
       <span>${totalIssues === 0 ? '這三項已知檢查都通過，可以進一步交給工程師做最終確認。' : '建議先處理下面列出的項目，再交給工程師測試。'}</span>
     </div>
   </div>`;
